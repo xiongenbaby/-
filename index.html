@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情感忠诚度测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            display: none;
+            text-align: center;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .code-input {
+            margin: 25px 0;
+        }
+        
+        .code-input input {
+            width: 250px;
+            padding: 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        
+        .question {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            text-align: left;
+        }
+        
+        .option {
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid #e1e5ee;
+        }
+        
+        .option:hover {
+            border-color: #6a11cb;
+        }
+        
+        .selected {
+            background: #e6f0ff;
+            border-color: #2575fc;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(to right, #6a11cb 0%, #2575fc 100%);
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #e1e5ee;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #6a11cb 0%, #2575fc 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>情感忠诚度测试</h1>
+            <p>通过专业测试了解您的情感忠诚度</p>
+        </div>
+        
+        <div class="content">
+            <!-- 兑换码页面 -->
+            <div class="section active" id="code-section">
+                <h2>🔐 请输入兑换码</h2>
+                <p>使用兑换码解锁完整测试</p>
+                
+                <div class="code-input">
+                    <input type="text" id="code-input" placeholder="输入 LOVE2023">
+                </div>
+                
+                <button class="btn" onclick="verifyCode()">开始测试</button>
+                
+                <div style="margin-top: 20px; color: #666;">
+                    <p>💡 提示：测试兑换码是 <strong>LOVE2023</strong></p>
+                </div>
+            </div>
+            
+            <!-- 测试页面 -->
+            <div class="section" id="test-section">
+                <h2>📝 情感忠诚度测试</h2>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div id="questions-container"></div>
+                <div>
+                    <button class="btn" onclick="prevQuestion()">上一题</button>
+                    <button class="btn" onclick="nextQuestion()">下一题</button>
+                </div>
+            </div>
+            
+            <!-- 结果页面 -->
+            <div class="section" id="result-section">
+                <h2>🎉 测试完成</h2>
+                <p>您的忠诚度测试结果</p>
+                
+                <div class="score-circle" id="score-circle">0</div>
+                
+                <div id="result-message" style="margin: 20px 0; font-size: 18px;"></div>
+                
+                <button class="btn" onclick="restartTest()">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 完整的30道测试题目
+        const questions = [
+            "当您的伴侣与异性朋友单独相处时，您会感到不安吗？",
+            "您是否曾经查看过伴侣的手机或社交媒体？",
+            "如果伴侣忘记您的生日，您会如何反应？",
+            "您是否愿意为伴侣放弃重要的个人计划？",
+            "当您与伴侣意见不合时，通常会如何处理？",
+            "您是否对伴侣的过去感情经历感到好奇？",
+            "您会向伴侣完全坦诚自己的财务状况吗？",
+            "当伴侣与您分享烦恼时，您会如何回应？",
+            "您是否认为精神出轨比身体出轨更严重？",
+            "您会为了伴侣改变自己的生活习惯吗？",
+            "当伴侣需要空间时，您会如何应对？",
+            "您是否经常怀疑伴侣对您的感情？",
+            "您会与伴侣分享所有的社交媒体密码吗？",
+            "当伴侣与异性同事共进晚餐时，您会介意吗？",
+            "您是否愿意为了伴侣搬到另一个城市？",
+            "您认为理想的伴侣关系应该是什么样子？",
+            "当您感到不开心时，会第一时间告诉伴侣吗？",
+            "您是否曾经隐瞒过与异性的交往？",
+            "您认为信任在一段关系中有多重要？",
+            "您会如何处理伴侣与前任的联系？",
+            "当伴侣犯错时，您通常会如何反应？",
+            "您是否认为应该与伴侣分享所有秘密？",
+            "您会为了伴侣放弃与朋友的聚会吗？",
+            "当您对他人产生好感时，会告诉伴侣吗？",
+            "您认为什么行为构成对关系的背叛？",
+            "您会如何应对伴侣的嫉妒情绪？",
+            "您是否认为伴侣应该满足您的所有情感需求？",
+            "当关系出现问题时，您会首先寻求谁的帮助？",
+            "您认为保持个人空间对关系重要吗？",
+            "您如何看待承诺在一段关系中的作用？"
+        ];
+        
+        const options = [
+            ["从不担心", "偶尔会担心", "经常感到不安", "非常介意"],
+            ["从未查看过", "偶尔会查看", "经常查看", "总是查看"],
+            ["完全理解", "有点失望但不会计较", "感到受伤并表达不满", "非常生气并认为是不重视"],
+            ["毫不犹豫地放弃", "会权衡后决定", "不太愿意", "坚决不会放弃"],
+            ["冷静沟通", "暂时回避后再讨论", "轻微争执", "激烈争吵"],
+            ["完全不感兴趣", "有点好奇但不会追问", "会询问细节", "非常在意并经常提起"],
+            ["完全坦诚", "大部分坦诚", "只透露部分", "基本不透露"],
+            ["认真倾听并给予建议", "倾听但不一定给建议", "简单安慰", "觉得是小题大做"],
+            ["完全不认同", "不太认同", "部分认同", "完全认同"],
+            ["非常愿意", "看情况改变", "不太愿意", "坚决不改变"],
+            ["理解并给予空间", "理解但会有点不安", "会询问原因", "感到被拒绝"],
+            ["从不怀疑", "偶尔怀疑", "经常怀疑", "总是怀疑"],
+            ["愿意分享", "只分享部分", "不太愿意", "坚决不分享"],
+            ["完全不介意", "有点介意但不会说", "会表达介意", "坚决反对"],
+            ["非常愿意", "会慎重考虑", "不太愿意", "坚决不会"],
+            ["完全信任彼此", "彼此独立但紧密", "彼此依赖", "其他"],
+            ["总是会", "通常会", "偶尔会", "几乎不会"],
+            ["从未隐瞒", "隐瞒过小事情", "隐瞒过重要事情", "经常隐瞒"],
+            ["最重要", "很重要", "一般重要", "不太重要"],
+            ["完全接受", "接受但会了解情况", "会表达不满", "坚决反对"],
+            ["耐心沟通", "表达不满但会原谅", "会生气一段时间", "长时间冷战"],
+            ["应该分享", "分享大部分", "只分享部分", "不应该分享"],
+            ["非常愿意", "看情况决定", "不太愿意", "坚决不会"],
+            ["一定会", "可能会", "不太会", "绝对不会"],
+            ["身体出轨", "精神出轨", "欺骗行为", "所有以上"],
+            ["安抚并解释", "解释但觉得小题大做", "感到烦躁", "认为是不信任"],
+            ["不应该", "大部分应该", "应该", "完全应该"],
+            ["伴侣", "朋友", "家人", "专业人士"],
+            ["非常重要", "比较重要", "不太重要", "不重要"],
+            ["至关重要", "很重要", "一般重要", "不太重要"]
+        ];
+        
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        
+        function verifyCode() {
+            const code = document.getElementById('code-input').value;
+            if (code === 'LOVE2023') {
+                document.getElementById('code-section').classList.remove('active');
+                document.getElementById('test-section').classList.add('active');
+                showQuestion(0);
+            } else {
+                alert('❌ 兑换码错误！请使用 LOVE2023');
+            }
+        }
+        
+        function showQuestion(index) {
+            // 更新进度条
+            const progress = ((index + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+            
+            let html = `<div class="question">
+                <h3>第 ${index + 1} 题：${questions[index]}</h3>`;
+            
+            options[index].forEach((option, i) => {
+                const isSelected = userAnswers[index] === i ? 'selected' : '';
+                html += `<div class="option ${isSelected}" onclick="selectAnswer(${i})">${option}</div>`;
+            });
+            
+            html += `</div>`;
+            document.getElementById('questions-container').innerHTML = html;
+        }
+        
+        function selectAnswer(answerIndex) {
+            userAnswers[currentQuestion] = answerIndex;
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+        
+        function nextQuestion() {
+            if (userAnswers[currentQuestion] === null) {
+                alert('请先选择答案！');
+                return;
+            }
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                showResults();
+            }
+        }
+        
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+        
+        function showResults() {
+            // 计算分数（0-100分）
+            let totalScore = 0;
+            userAnswers.forEach(answer => {
+                totalScore += answer !== null ? answer : 0;
+            });
+            const finalScore = Math.round(100 - (totalScore / (questions.length * 3)) * 100);
+            
+            document.getElementById('score-circle').textContent = finalScore;
+            
+            let message = "";
+            if (finalScore >= 80) {
+                message = "🎯 您的忠诚度非常高！您在感情中表现出极高的忠诚度和信任感，能够建立健康稳定的关系。";
+            } else if (finalScore >= 60) {
+                message = "👍 您的忠诚度良好。您在大多数情况下能够保持忠诚，建议继续加强与伴侣的沟通。";
+            } else if (finalScore >= 40) {
+                message = "💡 您的忠诚度一般。您可能对关系中的某些方面感到不安，建议多关注信任建设。";
+            } else {
+                message = "🌟 您的忠诚度有待提高。建议认真思考自己对关系的期望，并加强与伴侣的交流。";
+            }
+            
+            document.getElementById('result-message').textContent = message;
+            
+            document.getElementById('test-section').classList.remove('active');
+            document.getElementById('result-section').classList.add('active');
+        }
+        
+        function restartTest() {
+            currentQuestion = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            document.getElementById('result-section').classList.remove('active');
+            document.getElementById('code-section').classList.add('active');
+            document.getElementById('code-input').value = '';
+            document.getElementById('progress').style.width = '0%';
+        }
+    </script>
+</body>
+</html>
